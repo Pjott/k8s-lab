@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kasa-1
+  labels:
+    app: kasy
+spec:
+  containers:
+    - name: kasa
+      image: busybox:1.37.0
+      command:
+        - sh
+        - -c
+        - |
+          mkdir -p /www
+          echo "Obsluguje: $(hostname)" > /www/index.html
+          touch /tmp/alive /tmp/ready
+          httpd -f -p 8080 -h /www
+      ports:
+        - containerPort: 8080
+      livenessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/alive"]
+        periodSeconds: 3
+        failureThreshold: 2
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+        failureThreshold: 1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kasa-2
+  labels:
+    app: kasy
+spec:
+  containers:
+    - name: kasa
+      image: busybox:1.37.0
+      command:
+        - sh
+        - -c
+        - |
+          mkdir -p /www
+          echo "Obsluguje: $(hostname)" > /www/index.html
+          touch /tmp/alive /tmp/ready
+          httpd -f -p 8080 -h /www
+      ports:
+        - containerPort: 8080
+      livenessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/alive"]
+        periodSeconds: 3
+        failureThreshold: 2
+      readinessProbe:
+        exec:
+          command: ["test", "-f", "/tmp/ready"]
+        periodSeconds: 3
+        failureThreshold: 1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kasy
+spec:
+  selector:
+    app: kasy
+  ports:
+    - port: 80
+      targetPort: 8080
