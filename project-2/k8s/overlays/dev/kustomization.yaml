@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: visit-counter-dev
+
+resources:
+  - ../../base
+  - namespace.yaml
+  - redis-secret.yaml
+
+replicas:
+  - name: visit-counter
+    count: 1
+
+patches:
+  - target:
+      kind: Ingress
+      name: visit-counter
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: visit-counter-dev.k8s.orb.local
