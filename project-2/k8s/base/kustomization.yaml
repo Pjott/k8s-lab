@@ -4,7 +4,11 @@ resources:
   - 10-redis-deployment.yaml
   - 11-redis-service.yaml
   - 13-redis-pvc.yaml
-  - 20-app-configmap.yaml
   - 21-app-deployment.yaml
   - 22-app-service.yaml
   - 30-ingress.yaml
+configMapGenerator:
+  - name: visit-counter-config
+    literals:
+      - REDIS_HOST=redis                 # krótka nazwa Service — działa w każdym namespace
+      - APP_GREETING=Ahoj po zmianie  

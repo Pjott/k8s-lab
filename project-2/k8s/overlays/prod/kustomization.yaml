@@ -20,3 +20,8 @@ patches:
       - op: replace
         path: /spec/rules/0/host
         value: visit-counter-prod.k8s.orb.local
+configMapGenerator:
+  - name: visit-counter-config
+    behavior: merge
+    literals:
+      - APP_GREETING=Ahoj z PROD
