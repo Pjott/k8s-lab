@@ -1,8 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: visit-counter-config
-  namespace: visit-counter
-data:
-  REDIS_HOST: "redis"
-  APP_GREETING: "Ahoj po zmianie"

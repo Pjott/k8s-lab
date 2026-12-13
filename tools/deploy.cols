@@ -1,0 +1,2 @@
+NS                    NAME             CHCE             GOTOWE                  AKTUALNE
+.metadata.namespace   .metadata.name   .spec.replicas   .status.readyReplicas   .status.updatedReplicas
