@@ -6,7 +6,6 @@ namespace: visit-counter-dev
 resources:
   - ../../base
   - namespace.yaml
-  - redis-secret.yaml
 
 replicas:
   - name: visit-counter
@@ -25,3 +24,8 @@ configMapGenerator:
     behavior: merge
     literals:
       - APP_GREETING=Ahoj z DEV - wersja 2
+
+secretGenerator:
+  - name: redis-auth
+    envs:
+      - redis.env
