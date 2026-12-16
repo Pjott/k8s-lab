@@ -1,0 +1,2 @@
+NAME             IP                            READY                          POD
+.metadata.name   .endpoints[*].addresses[0]    .endpoints[*].conditions.ready .endpoints[*].targetRef.name
