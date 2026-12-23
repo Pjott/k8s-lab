@@ -29,19 +29,26 @@ i wpisz różne hasła (np. `openssl rand -hex 16`). Format: `REDIS_PASSWORD=war
 - [x] p2/02-overlays — dev i prod (namespace, repliki, host, osobne hasła)
 - [x] p2/03-configmap-generator — ConfigMapa z hashem → zmiana konfiguracji = automatyczny rollout
 - [x] p2/04-secret-generator — Secret z hashem → rotacja hasła = automatyczny rollout Redisa i aplikacji
+- [x] p2/05-server-side-apply — wdrażanie przez SSA (bez kopii pliku w adnotacji), rotacja ujawnionych haseł
 - [ ] dalsze kroki — dopisywane na bieżąco
+
+## Wdrażanie (ZAWSZE z --server-side)
+    kubectl config current-context
+    kubectl diff  -k k8s/overlays/dev --server-side
+    kubectl apply -k k8s/overlays/dev --server-side
+    kubectl rollout status deployment/redis         -n visit-counter-dev --timeout=120s
+    kubectl rollout status deployment/visit-counter -n visit-counter-dev --timeout=120s
 
 ## Przydatne komendy
 - `kubectl kustomize k8s/overlays/dev` — podgląd wyniku, bez kontaktu z klastrem
-- `kubectl diff -k k8s/overlays/dev` — co by się zmieniło w klastrze (tylko odczyt)
-- `kubectl apply -k k8s/overlays/dev` — wdrożenie środowiska
-- `kubectl rollout status deployment/<nazwa> -n <ns> --timeout=120s` — czekaj na potwierdzenie wdrożenia
 - `kubectl get deploy -A -o custom-columns-file=../tools/deploy.cols` — CHCE vs GOTOWE
 - `kubectl get endpointslices -n <ns> -o custom-columns-file=../tools/endpoints.cols` — adresy + gotowość
+- `kubectl get deploy <nazwa> -n <ns> -o yaml --show-managed-fields | grep -E 'manager:|operation:'` — kto zarządza polami
 
 ## Uwagi
 - Base NIE jest do wdrażania — pliki mają w środku `namespace: visit-counter` (Projekt 1).
 - `apply` nie usuwa starych ConfigMap/Secretów z hashem — sprzątamy ręcznie (później: Argo CD prune).
   Przed usunięciem sprawdź, czy żaden Deployment się do nich nie odwołuje.
-- Hasło nadal widoczne (base64) w adnotacji `last-applied-configuration` — do naprawy (server-side apply).
-- Sekrety: w repo tylko pliki `*.example`. Prawdziwe `*-secret.yaml` i `*.env` są w `.gitignore`.
+- Nie mieszaj `apply` bez `--server-side` z SSA — wróciłyby adnotacje z kopią pliku.
+- Konflikt SSA = ktoś zmienił pole ręcznie. Najpierw ustal kto i dlaczego; `--force-conflicts` tylko świadomie.
+- Sekrety: w repo tylko pliki `*.example`. Prawdziwe `*-secret.yaml` i `*.env` są w `.gitignore` (katalog główny repo).
